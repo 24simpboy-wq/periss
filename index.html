@@ -1,0 +1,160 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Peris</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;800&display=swap');
+        :root { --main-pink: #ff0054; }
+        
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; background: #000; 
+            font-family: 'Montserrat', sans-serif; color: white; 
+            touch-action: manipulation; 
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+        
+        .bg-text { 
+            position: fixed; font-weight: 800; color: rgba(255, 0, 84, 0.12); 
+            pointer-events: none; z-index: 2; text-transform: uppercase; 
+            letter-spacing: 3px; animation: floatText 18s linear infinite; white-space: nowrap; 
+        }
+        @keyframes floatText { from { transform: translateX(-100%) rotate(5deg); } to { transform: translateX(100vw) rotate(-5deg); } }
+
+        .dancing-pic {
+            position: absolute;
+            width: 130px;
+            height: auto;
+            border: 4px solid white;
+            box-shadow: 0 10px 20px rgba(255, 0, 84, 0.3);
+            z-index: 5;
+            border-radius: 5px;
+            animation: dance 5s ease-in-out infinite;
+            background: white;
+            padding-bottom: 20px;
+        }
+
+        @keyframes dance {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-40px) rotate(3deg); }
+        }
+
+        .center-content { 
+            position: relative; z-index: 100; display: flex; 
+            flex-direction: column; justify-content: center; 
+            align-items: center; height: 100vh; text-align: center; padding: 20px; 
+        }
+
+        .name-heading { 
+            font-family: 'Dancing Script', cursive; font-size: 4rem; 
+            background: linear-gradient(to right, #ff0054, #ffbd00, #ff0054); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            animation: rainbow 3s linear infinite; background-size: 200% auto; margin: 0; 
+        }
+        @keyframes rainbow { to { background-position: 200% center; } }
+
+        #yesBtn { 
+            padding: 18px 45px; font-size: 1.4rem; background: var(--main-pink); 
+            color: white; border: none; border-radius: 50px; cursor: pointer; 
+            font-weight: 800; box-shadow: 0 0 30px var(--main-pink); 
+            margin-top: 25px; animation: heartbeat 1.5s infinite; 
+            -webkit-tap-highlight-color: transparent; z-index: 150; 
+        }
+        @keyframes heartbeat { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        
+        #finalNote { 
+            display: none; position: fixed; top: 50%; left: 50%; 
+            transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.98); 
+            color: #222; width: 85%; max-height: 80vh; padding: 25px; 
+            border-radius: 20px; z-index: 2000; box-shadow: 0 0 100px var(--main-pink); 
+            text-align: center; border-top: 8px solid var(--main-pink); overflow-y: auto; 
+        }
+
+        #message { font-size: 1.05rem; line-height: 1.6; color: #333; margin: 15px 0; text-align: left; }
+        .heart { position: fixed; color: var(--main-pink); pointer-events: none; z-index: 3000; animation: heartUp 3s linear forwards; }
+        @keyframes heartUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100vh) scale(1.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <img src="image_5fb1d8.jpg" class="dancing-pic" style="top: 10%; left: 5%; animation-delay: 0s;">
+    <img src="image_5fb214.jpg" class="dancing-pic" style="top: 45%; right: 5%; animation-delay: 1.5s;">
+    <img src="image_5fb235.jpg" class="dancing-pic" style="bottom: 10%; left: 15%; animation-delay: 0.8s;">
+
+    <div class="bg-text" style="top: 20vh; font-size: 3rem;">PERIS</div>
+    <div class="bg-text" style="top: 60vh; font-size: 4rem; animation-delay: -5s;">BEAUTIFUL</div>
+    
+    <div class="center-content" id="ui">
+        <h1 class="name-heading">Peris</h1>
+        <p style="font-size: 0.8rem; letter-spacing: 5px; opacity: 0.8; margin-top: 10px;">YOU LOOK PERFECT TONIGHT</p>
+        <button id="yesBtn" onclick="startEverything()">PRESS ME ❤️</button>
+    </div>
+
+    <div id="finalNote">
+        <h2 style="font-family: 'Dancing Script'; font-size: 2.5rem; color: var(--main-pink); margin: 0;">My Dearest Peris...</h2>
+        <div id="message"></div>
+        <h3 id="valQuestion" style="font-family: 'Dancing Script'; font-size: 2.2rem; color: var(--main-pink); display: none; margin-top: 15px;">Will you be my Valentine?</h3>
+        <p id="signature" style="text-align: right; font-weight: 800; font-size: 1rem; color: var(--main-pink); display: none; margin-top: 10px;">Forever Yours ❤️</p>
+    </div>
+
+    <audio id="music" loop>
+        <source src="Ed Sheeran - Perfect - LatinHype.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function initStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = Array(80).fill().map(() => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.5, v: Math.random() * 0.4 }));
+        }
+
+        function draw() { 
+            ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "white"; 
+            stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill(); s.y -= s.v; if(s.y < 0) s.y = canvas.height; }); 
+            requestAnimationFrame(draw); 
+        }
+
+        initStars(); draw();
+
+        const longMessage = "Peris, seeing your photos reminds me of how lucky I am. You have this incredible way of making the simplest moments feel like magic. Your smile is my favorite sight, and your happiness is my greatest priority. I want to be the one who stands by you through everything, growing with you and loving you more every single day. You are my queen, my best friend, and the person I’ve been waiting for my whole life. You truly look perfect tonight.";
+
+        function startEverything() {
+            // Play Music
+            const music = document.getElementById('music');
+            music.play().catch(() => {});
+
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('finalNote').style.display = 'block';
+            
+            let i = 0;
+            const messageEl = document.getElementById('message');
+            function typeWriter() {
+                if (i < longMessage.length) {
+                    messageEl.innerHTML += longMessage.charAt(i); i++;
+                    setTimeout(typeWriter, 40); 
+                } else {
+                    document.getElementById('valQuestion').style.display = 'block';
+                    document.getElementById('signature').style.display = 'block';
+                }
+            }
+            typeWriter();
+
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart'; h.innerHTML = "❤️";
+                h.style.left = Math.random() * 90 + "vw"; h.style.top = "100vh";
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 3000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
